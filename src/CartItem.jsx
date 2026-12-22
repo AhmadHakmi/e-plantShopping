@@ -1,68 +1,79 @@
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { removeItem, updateQuantity } from './CartSlice';
-import './CartItem.css';
-
-const CartItem = ({ onContinueShopping }) => {
-  const cart = useSelector(state => state.cart.items);
+import React, { useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { Minus, Plus, Trash2, ArrowLeft } from "lucide-react";
+import { removeItem, updateQuantity, totalItems } from "./CartSlice";
+import { money } from "./ProductList";
+export default function CartItem() {
+  const items = useSelector((state) => state.cart.items);
+  const count = useSelector(totalItems);
   const dispatch = useDispatch();
-
-  // Calculate total amount for all products in the cart
-  const calculateTotalAmount = () => {
- 
-  };
-
-  const handleContinueShopping = (e) => {
-   
-  };
-
-
-
-  const handleIncrement = (item) => {
-  };
-
-  const handleDecrement = (item) => {
-   
-  };
-
-  const handleRemove = (item) => {
-  };
-
-  // Calculate total cost based on quantity for an item
-  const calculateTotalCost = (item) => {
-  };
-
+  const [notice, setNotice] = useState(false);
+  const total = items.reduce((sum, item) => sum + item.cost * item.quantity, 0);
+  function change(name, quantity) {
+    dispatch(
+      quantity > 0 ? updateQuantity({ name, quantity }) : removeItem(name),
+    );
+    setNotice(false);
+  }
   return (
-    <div className="cart-container">
-      <h2 style={{ color: 'black' }}>Total Cart Amount: ${calculateTotalAmount()}</h2>
-      <div>
-        {cart.map(item => (
-          <div className="cart-item" key={item.name}>
-            <img className="cart-item-image" src={item.image} alt={item.name} />
-            <div className="cart-item-details">
-              <div className="cart-item-name">{item.name}</div>
-              <div className="cart-item-cost">{item.cost}</div>
-              <div className="cart-item-quantity">
-                <button className="cart-item-button cart-item-button-dec" onClick={() => handleDecrement(item)}>-</button>
-                <span className="cart-item-quantity-value">{item.quantity}</span>
-                <button className="cart-item-button cart-item-button-inc" onClick={() => handleIncrement(item)}>+</button>
+    <main className="wrap">
+      <h1>Shopping cart</h1>
+      <div className="cart">
+        <section>
+          {!count && <h2>Your cart is empty.</h2>}
+          {items.map(({ name, cost, image, quantity }) => (
+            <article className="line" key={name}>
+              <img src={image} alt={name} />
+              <div>
+                <h3>{name}</h3>
+                <p>{money(cost)} each</p>
+                <div className="stepper">
+                  <button
+                    aria-label={"Decrease " + name}
+                    onClick={() => change(name, quantity - 1)}
+                  >
+                    <Minus size={16} />
+                  </button>
+                  {quantity}
+                  <button
+                    aria-label={"Increase " + name}
+                    onClick={() => change(name, quantity + 1)}
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
               </div>
-              <div className="cart-item-total">Total: ${calculateTotalCost(item)}</div>
-              <button className="cart-item-delete" onClick={() => handleRemove(item)}>Delete</button>
-            </div>
+              <div className="amount">
+                <strong>{money(cost * quantity)}</strong>
+                <button className="delete" onClick={() => change(name, 0)}>
+                  <Trash2 size={15} />
+                  Delete
+                </button>
+              </div>
+            </article>
+          ))}
+          <a className="back" href="#plants">
+            <ArrowLeft size={18} />
+            Continue Shopping
+          </a>
+        </section>
+        <aside>
+          <h2>Order summary</h2>
+          <div className="row">
+            Total plants <b>{count}</b>
           </div>
-        ))}
+          <hr />
+          <div className="row" aria-live="polite">
+            Total cost <strong>{money(total)}</strong>
+          </div>
+          <button disabled={!count} onClick={() => setNotice(true)}>
+            Checkout
+          </button>
+          {notice && (
+            <p role="status">Coming Soon! Checkout is still growing.</p>
+          )}
+        </aside>
       </div>
-      <div style={{ marginTop: '20px', color: 'black' }} className='total_cart_amount'></div>
-      <div className="continue_shopping_btn">
-        <button className="get-started-button" onClick={(e) => handleContinueShopping(e)}>Continue Shopping</button>
-        <br />
-        <button className="get-started-button1">Checkout</button>
-      </div>
-    </div>
+    </main>
   );
-};
-
-export default CartItem;
-
-
+}

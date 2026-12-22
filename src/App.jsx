@@ -1,49 +1,49 @@
-
-import React, { useState } from 'react';
-import ProductList from './ProductList';
-import './App.css';
-import AboutUs from './AboutUs';
-
-function App() {
-  
-  const [showProductList, setShowProductList] = useState(false);
-
-  const handleGetStartedClick = () => {
-    setShowProductList(true);
-  };
-
-  const handleHomeClick = () => {
-    setShowProductList(false);
-  };
-
+import React, { useState, useEffect } from "react";
+import { ArrowRight, Sprout } from "lucide-react";
+import AboutUs from "./AboutUs";
+import ProductList, { Header } from "./ProductList";
+import CartItem from "./CartItem";
+import "./App.css";
+export default function App() {
+  const [page, setPage] = useState(location.hash);
+  useEffect(() => {
+    function navigate() {
+      setPage(location.hash);
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
   return (
-    <div className="app-container">
-      <div className={`landing-page ${showProductList ? 'fade-out' : ''}`}>
-        <div className="background-image"></div>
-        <div className="content">
-         <div className="landing_content">
-         <h1>Welcome To Paradise Nursery</h1>
-          <div className="divider"></div>
-          <p>Where Green Meets Serenity</p>
-         
-          <button className="get-started-button" onClick={handleGetStartedClick}>
-            Get Started
-          </button>
-         </div>
-          <div className="aboutus_container">
-          <AboutUs/>
-          </div>
-          </div>
-
-      </div>
-      <div className={`product-list-container ${showProductList ? 'visible' : ''}`}>
-        <ProductList onHomeClick={handleHomeClick}/>
-      </div>
-    </div>
+    <>
+      <Header page={page} />
+      {page === "#plants" ? (
+        <ProductList />
+      ) : page === "#cart" ? (
+        <CartItem />
+      ) : (
+        <main className="hero">
+          <section>
+            <div className="eyebrow">
+              <Sprout size={20} /> Indoor plant shop
+            </div>
+            <h1>
+              Paradise
+              <br />
+              <em>Nursery</em>
+            </h1>
+            <AboutUs />
+            <button onClick={() => (location.hash = "plants")}>
+              Get Started <ArrowRight size={20} />
+            </button>
+          </section>
+          <div
+            className="greenhouse"
+            role="img"
+            aria-label="Houseplants on a sunny greenhouse shelf"
+          />
+        </main>
+      )}
+    </>
   );
 }
-
-export default App;
-
-
-
